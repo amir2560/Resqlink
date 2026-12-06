@@ -3,11 +3,11 @@ RESQLINK FastAPI application factory.
 
 Run locally:
     cd server
-    python -m venv .venv && .venv\Scripts\activate
+    python -m venv .venv && .venv/Scripts/activate
     pip install -r requirements.txt
     uvicorn app.main:app --reload --port 8000
 
-Environment variables (or .env file):
+Environment variables (.env):
     DATABASE_URL        SQLite (default) or PostgreSQL connection string
     JWT_SECRET_KEY      Required in production
     CORS_ORIGINS        Comma-separated allowed origins
@@ -77,7 +77,7 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
-    # ── Middleware ──────────────────────────────────────────────────────────
+    # ── Middleware ──────────────────────────────────────────────────────────────
     cors_origins = settings.cors_origins_list
     allow_all = "*" in cors_origins
     application.add_middleware(RequestIDMiddleware)
@@ -90,11 +90,11 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
-    # ── Rate limiting ──────────────────────────────────────────────────────
+    # ── Rate limiting ──────────────────────────────────────────────────────────
     application.state.limiter = limiter
-    application.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler) # pyright: ignore[reportArgumentType]
+    application.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)  # pyright: ignore[reportArgumentType]
 
-    # ── Routers ───────────────────────────────────────────────────────────
+    # ── Routers ────────────────────────────────────────────────────────────────
     application.include_router(auth.router)
     application.include_router(alerts.router)
     application.include_router(hospitals.router)
